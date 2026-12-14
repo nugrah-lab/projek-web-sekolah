@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SI Bimbingan Konseling</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ HALAMAN LOGIN ============ -->
+<div id="halamanLogin">
+  <form id="formLogin" class="kotak">
+    <h1>Sistem Informasi Bimbingan Konseling dan Penanganan Kasus Siswa</h1>
+    <label>Username</label>
+    <input id="inputUsername" required>
+    <label>Password</label>
+    <input id="inputPassword" type="password" required>
+    <p id="pesanError"></p>
+    <button type="submit">Masuk</button>
+  </form>
+</div>
+
+<!-- ============ HALAMAN APLIKASI (muncul setelah login) ============ -->
+<div id="halamanApp" class="sembunyi">
+
+  <!-- Sidebar: tombol menu. data-peran menentukan siapa yang boleh melihat -->
+  <aside id="sidebar">
+    <h2>SI Bimbingan Konseling</h2>
+    <p id="namaPengguna"></p>
+
+    <button class="menu" data-peran="operator" onclick="bukaTab('operator-siswa')">Data Siswa</button>
+    <button class="menu" data-peran="operator" onclick="bukaTab('operator-rekap')">Rekap Laporan</button>
+    <button class="menu" data-peran="operator" onclick="bukaTab('operator-user')">Manajemen User</button>
+
+    <button class="menu" data-peran="bk" onclick="bukaTab('bk-siswa')">Data Siswa</button>
+    <button class="menu" data-peran="bk" onclick="bukaTab('bk-input')">Input Pelanggaran</button>
+    <button class="menu" data-peran="bk" onclick="bukaTab('bk-riwayat')">Riwayat Pelanggaran</button>
+
+    <button class="menu" data-peran="kesiswaan" onclick="bukaTab('kes-masuk')">Daftar Laporan Masuk</button>
+    <button class="menu" data-peran="kesiswaan" onclick="bukaTab('kes-proses')">Proses Penanganan Kasus</button>
+    <button class="menu" data-peran="kesiswaan" onclick="bukaTab('kes-arsip')">Arsip Penanganan</button>
+
+    <button id="tombolKeluar" onclick="keluar()">Keluar</button>
+  </aside>
+
+  <!-- Area isi -->
+  <main id="isi">
+    <h2 id="judulHalaman"></h2>
+
+    <!-- ===== OPERATOR: Data Siswa ===== -->
+    <section class="panel" id="operator-siswa">
+      <div class="baris">
+        <input id="operator-cari" placeholder="Cari NIS atau nama" oninput="tampilkanSiswa('operator')">
+        <select id="operator-kelas" onchange="tampilkanSiswa('operator')">
+          <option value="">Semua kelas</option><option>X</option><option>XI</option><option>XII</option>
+        </select>
+        <select id="operator-jurusan" onchange="tampilkanSiswa('operator')">
+          <option value="">Semua jurusan</option><option>IPA</option><option>IPS</option>
+        </select>
+        <button onclick="bukaFormSiswa(null)">Tambah Siswa</button>
+      </div>
+      <table>
+        <thead><tr><th>NIS</th><th>Nama</th><th>Asal Sekolah</th><th>Alamat</th><th>Kelas</th><th>Jurusan</th><th>Aksi</th></tr></thead>
+        <tbody id="operator-tabel"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== OPERATOR: Rekap Laporan ===== -->
+    <section class="panel" id="operator-rekap">
+      <div class="baris">
+        <p>Kasus yang sudah ditangani. Klik cetak untuk dijadikan arsip.</p>
+        <button onclick="window.print()">Cetak Rekap</button>
+      </div>
+      <table>
+        <thead><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Pelanggaran</th><th>Tindak Lanjut</th><th>Catatan</th></tr></thead>
+        <tbody id="rekap-tabel"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== OPERATOR: Manajemen User ===== -->
+    <section class="panel" id="operator-user">
+      <div class="baris">
+        <p>Akun login Guru BK dan Kesiswaan.</p>
+        <button onclick="bukaFormUser(null)">Tambah Akun</button>
+      </div>
+      <table>
+        <thead><tr><th>Nama</th><th>Username</th><th>Peran</th><th>Aksi</th></tr></thead>
+        <tbody id="user-tabel"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== GURU BK: Data Siswa ===== -->
+    <section class="panel" id="bk-siswa">
+      <div class="baris">
+        <input id="bk-cari" placeholder="Cari NIS atau nama" oninput="tampilkanSiswa('bk')">
+        <select id="bk-kelas" onchange="tampilkanSiswa('bk')">
+          <option value="">Semua kelas</option><option>X</option><option>XI</option><option>XII</option>
+        </select>
+        <select id="bk-jurusan" onchange="tampilkanSiswa('bk')">
+          <option value="">Semua jurusan</option><option>IPA</option><option>IPS</option>
+        </select>
+        <button onclick="bukaFormSiswa(null)">Tambah Siswa</button>
+      </div>
+      <table>
+        <thead><tr><th>NIS</th><th>Nama</th><th>Asal Sekolah</th><th>Alamat</th><th>Kelas</th><th>Jurusan</th><th>Aksi</th></tr></thead>
+        <tbody id="bk-tabel"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== GURU BK: Input Pelanggaran ===== -->
+    <section class="panel" id="bk-input">
+      <form id="formPelanggaran" class="formgrid">
+        <div><label>NIS</label><input id="pel-nis" list="daftarNis" required autocomplete="off"></div>
+        <datalist id="daftarNis"></datalist>
+        <div><label>Nama (otomatis)</label><input id="pel-nama" readonly></div>
+        <div><label>Kelas (otomatis)</label><input id="pel-kelas" readonly></div>
+        <div><label>Jenis Pelanggaran</label>
+          <select id="pel-jenis">
+            <option>Terlambat</option><option>Membolos</option><option>Berkelahi</option>
+            <option>Merokok</option><option>Perundungan</option><option>Tidak berseragam</option>
+          </select>
+        </div>
+        <div><label>Tanggal</label><input id="pel-tanggal" type="date" required></div>
+        <div><label>Tempat Kejadian</label><input id="pel-tempat" required></div>
+        <div><label>Saksi</label><input id="pel-saksi"></div>
+        <div class="penuh"><label>Deskripsi Singkat</label><textarea id="pel-deskripsi" rows="3" required></textarea></div>
+        <div class="penuh"><button type="submit">Simpan Pelanggaran</button></div>
+      </form>
+    </section>
+
+    <!-- ===== GURU BK: Riwayat ===== -->
+    <section class="panel" id="bk-riwayat">
+      <div class="baris">
+        <select id="bk-filterStatus" onchange="tampilkanRiwayat()">
+          <option value="">Semua status</option>
+          <option>Belum ditindaklanjuti</option>
+          <option>Telah ditindaklanjuti</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>Tanggal</th><th>Siswa</th><th>Pelanggaran</th><th>Tempat</th><th>Status</th></tr></thead>
+        <tbody id="riwayat-tabel"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== KESISWAAN: Laporan Masuk ===== -->
+    <section class="panel" id="kes-masuk">
+      <div class="baris">
+        <select id="kes-filterStatus" onchange="tampilkanMasuk()">
+          <option value="">Semua laporan</option>
+          <option>Belum ditindaklanjuti</option>
+          <option>Telah ditindaklanjuti</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>Tanggal</th><th>Siswa</th><th>Pelanggaran</th><th>Kejadian</th><th>Status</th></tr></thead>
+        <tbody id="masuk-tabel"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== KESISWAAN: Proses Kasus ===== -->
+    <section class="panel" id="kes-proses">
+      <p>Pilih kasus lalu perbarui statusnya.</p>
+      <table>
+        <thead><tr><th>Tanggal</th><th>Siswa</th><th>Pelanggaran</th><th>Kejadian</th><th>Aksi</th></tr></thead>
+        <tbody id="proses-tabel"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== KESISWAAN: Arsip ===== -->
+    <section class="panel" id="kes-arsip">
+      <table>
+        <thead><tr><th>Tgl Selesai</th><th>Siswa</th><th>Pelanggaran</th><th>Tindak Lanjut</th><th>Catatan</th><th>Aksi</th></tr></thead>
+        <tbody id="arsip-tabel"></tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<!-- ============ POP-UP (dialog) ============ -->
+
+<!-- Form tambah/ubah siswa -->
+<dialog id="dialogSiswa">
+  <h3 id="judulDialogSiswa"></h3>
+  <form id="formSiswa" class="formgrid">
+    <div><label>NIS</label><input id="siswa-nis" required></div>
+    <div><label>Nama</label><input id="siswa-nama" required></div>
+    <div><label>Asal Sekolah</label><input id="siswa-asal" required></div>
+    <div><label>Alamat</label><input id="siswa-alamat" required></div>
+    <div><label>Kelas</label>
+      <select id="siswa-kelas" onchange="aturJurusan()"><option>X</option><option>XI</option><option>XII</option></select></div>
+    <div><label>Jurusan</label>
+      <select id="siswa-jurusan"><option value="-">- (belum penjurusan)</option><option>IPA</option><option>IPS</option></select></div>
+    <div class="penuh">
+      <button type="submit">Simpan</button>
+      <button type="button" class="abu" onclick="this.closest('dialog').close()">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Form tambah/ubah akun -->
+<dialog id="dialogUser">
+  <h3 id="judulDialogUser"></h3>
+  <form id="formUser" class="formgrid">
+    <div><label>Nama</label><input id="user-nama" required></div>
+    <div><label>Username</label><input id="user-username" required></div>
+    <div><label>Password</label><input id="user-password" required></div>
+    <div><label>Peran</label>
+      <select id="user-peran"><option value="bk">Guru BK</option><option value="kesiswaan">Kesiswaan</option></select></div>
+    <div class="penuh">
+      <button type="submit">Simpan</button>
+      <button type="button" class="abu" onclick="this.closest('dialog').close()">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Form proses kasus -->
+<dialog id="dialogProses">
+  <h3>Proses Kasus</h3>
+  <div id="infoKasus"></div>
+  <form id="formProses" class="formgrid">
+    <div><label>Status</label>
+      <select id="proses-status"><option>Belum ditindaklanjuti</option><option>Telah ditindaklanjuti</option></select></div>
+    <div><label>Tindak Lanjut</label>
+      <select id="proses-tindakan">
+        <option>Pembinaan lisan</option><option>Panggilan orang tua</option>
+        <option>Surat peringatan</option><option>Skorsing</option>
+      </select></div>
+    <div class="penuh"><label>Catatan Penanganan</label><textarea id="proses-catatan" rows="3"></textarea></div>
+    <div class="penuh">
+      <button type="submit">Simpan</button>
+      <button type="button" class="abu" onclick="this.closest('dialog').close()">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="projek.js"></script>
+</body>
+</html>

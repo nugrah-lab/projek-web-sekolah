@@ -1,0 +1,115 @@
+/* ===== DASAR ===== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  background: #eef1f4;
+  color: #222;
+}
+.sembunyi { display: none !important; }   /* !important: supaya menang dari display:flex milik #halamanApp dan #halamanLogin */
+
+/* ===== FORM & TOMBOL ===== */
+label { display: block; margin: 8px 0 3px; color: #555; }
+input, select, textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+input[readonly] { background: #eee; }
+button {
+  padding: 8px 14px;
+  background: #2f7d6d;
+  color: white;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+button.abu { background: #888; }
+button.merah { background: #c0392b; }
+button.kecil { padding: 4px 9px; font-size: 13px; }
+
+/* ===== HALAMAN LOGIN ===== */
+#halamanLogin {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.kotak {
+  background: white;
+  padding: 24px;
+  width: 100%;
+  max-width: 380px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+.kotak h1 { font-size: 18px; margin-top: 0; }
+.kotak button { width: 100%; margin-top: 10px; }
+#pesanError { color: #c0392b; min-height: 18px; margin: 8px 0 0; }
+
+/* ===== HALAMAN APLIKASI: sidebar kiri + isi kanan ===== */
+#halamanApp { display: flex; min-height: 100vh; }
+#sidebar {
+  width: 230px;
+  background: #1d2b3a;
+  color: white;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#sidebar h2 { font-size: 16px; margin: 0; }
+#namaPengguna { color: #aab; margin: 0 0 12px; }
+.menu { background: none; text-align: left; }
+.menu:hover { background: #33475b; }
+.menu.aktif { background: #2f7d6d; }
+#tombolKeluar { margin-top: auto; background: #c0392b; }
+
+#isi { flex: 1; padding: 20px; overflow-x: auto; }
+#judulHalaman { margin-top: 0; }
+.panel {
+  display: none;                       /* semua panel disembunyikan dulu */
+  background: white;
+  padding: 16px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+.panel.tampil { display: block; }      /* panel yang dipilih ditampilkan */
+
+/* ===== BARIS FILTER ===== */
+.baris { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+.baris input, .baris select { width: auto; }
+.baris p { margin: 0; flex: 1; }
+
+/* ===== TABEL ===== */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
+th { background: #f3f5f7; }
+.status-belum { color: #b4531a; font-weight: bold; }
+.status-sudah { color: #1f7a45; font-weight: bold; }
+
+/* ===== FORM DUA KOLOM ===== */
+.formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.penuh { grid-column: 1 / -1; }
+
+/* ===== POP-UP ===== */
+dialog { border: 0; border-radius: 8px; padding: 20px; width: 520px; max-width: 94vw; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+
+/* ===== HP / LAYAR KECIL ===== */
+@media (max-width: 760px) {
+  #halamanApp { flex-direction: column; }
+  #sidebar { width: 100%; }
+  .formgrid { grid-template-columns: 1fr; }
+  table { min-width: 600px; }
+  .panel { overflow-x: auto; }
+}
+
+/* ===== SAAT DICETAK: sembunyikan sidebar & tombol ===== */
+@media print {
+  #sidebar, .baris button, td button { display: none; }
+}
